@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Amana</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amana">
+<meta name="theme-color" content="#05070d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;800&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+:root{--gold:#e8c15a;--ink:#efe6d2;--bg:#05070d;--red:#c0303a;--blue:#4fa3ff;color-scheme:dark}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:"Noto Sans",system-ui,sans-serif;color:var(--ink)}
+canvas{display:block}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ov.on{pointer-events:auto}
+#title{background:radial-gradient(ellipse at center,rgba(5,8,18,.35),rgba(5,8,18,.92))}
+#title h1{font:800 min(96px,16vw) "Cinzel",serif;color:var(--gold);margin:0;letter-spacing:.06em;text-shadow:0 0 40px rgba(232,193,90,.35)}
+#title .ar{font:700 44px "Amiri",serif;margin:0 0 10px}
+#title p{max-width:640px;opacity:.85;line-height:1.6}
+.btn{pointer-events:auto;margin-top:22px;font:600 18px "Cinzel",serif;color:#1a1206;background:linear-gradient(#f3d27a,#c99a2e);border:0;border-radius:4px;padding:12px 34px;cursor:pointer;box-shadow:0 0 24px rgba(232,193,90,.4)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.keys{margin-top:18px;font-size:13px;opacity:.7;line-height:1.8}
+.keys b{color:var(--gold)}
+#story{background:rgba(3,4,8,.72)}
+#story .txt{max-width:760px;font-size:22px;line-height:1.7;padding:0 24px}
+#story .hd{font:800 28px "Cinzel",serif;color:var(--gold);margin-bottom:18px}
+#story .nx{margin-top:26px;font-size:13px;color:var(--gold);opacity:.8}
+#hud{position:fixed;left:18px;top:16px;width:300px;pointer-events:none;display:none}
+.bar{height:12px;background:rgba(0,0,0,.55);border:1px solid rgba(232,193,90,.45);margin-top:6px;position:relative}
+.bar i{position:absolute;inset:0;width:100%;transform-origin:left}
+#hp i{background:linear-gradient(90deg,#7a1620,#d23a44)}
+#bk i{background:linear-gradient(90deg,#8a6a1c,#f0cc62)}
+#hl i{background:linear-gradient(90deg,#1b4f8a,#5fb6ff)}
+.lbl{font:600 12px "Cinzel",serif;color:var(--gold);display:flex;justify-content:space-between}
+#name{font:800 18px "Cinzel",serif;color:var(--ink)}
+#chap{position:fixed;right:18px;top:16px;font:600 14px "Cinzel",serif;color:rgba(239,230,210,.75);display:none}
+#sub{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);max-width:820px;width:calc(100% - 40px);background:linear-gradient(rgba(5,7,13,.0),rgba(5,7,13,.85) 30%);padding:18px 24px 14px;text-align:center;display:none}
+#sub .who{font:800 15px "Cinzel",serif;color:var(--gold);letter-spacing:.08em}
+#sub .t{font-size:21px;line-height:1.55;margin-top:4px}
+#sub .t.hik{font-style:italic;color:#ffe9b0}
+#sub .ar{font:700 22px "Amiri",serif;color:#d8c9a3;margin-top:2px}
+#prompt{position:fixed;left:50%;top:22%;transform:translateX(-50%);font:600 18px "Cinzel",serif;color:var(--gold);text-shadow:0 0 12px #000;display:none}
+#dead{background:rgba(40,0,0,.6)}
+#dead h2,#end h2{font:800 46px "Cinzel",serif;color:var(--gold);margin:0}
+#end{background:rgba(3,4,8,.8)}
+#end p{max-width:680px;font-size:19px;line-height:1.7}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);font:600 16px "Cinzel",serif;color:var(--gold);z-index:9}
+#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;opacity:.55;display:none}
+#obj{position:fixed;right:18px;top:40px;max-width:340px;text-align:right;font:600 14px "Noto Sans",sans-serif;color:#ffe9b0;text-shadow:0 0 8px #000;display:none}
+#obj::before{content:"◆ ";color:var(--gold)}
+#boss{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,80vw);display:none;text-align:center}
+#boss .bn{font:800 14px "Cinzel",serif;color:#d9a0ff;letter-spacing:.1em}
+#boss .bar{height:12px;border-color:rgba(190,100,255,.6)}
+#boss i{background:linear-gradient(90deg,#4a1070,#b040ff)}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(160,0,0,.55));opacity:0;transition:opacity .25s}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="load">Kayt7emmel Lbohali...</div>
+<div id="flash"></div>
+<div id="hud">
+  <div id="name">Lbohali</div>
+  <div class="lbl"><span>Sa77a</span><span id="hpn"></span></div><div class="bar" id="hp"><i></i></div>
+  <div class="lbl"><span>Baraka</span><span>Q · H</span></div><div class="bar" id="bk"><i></i></div>
+  <div class="lbl"><span>Lhal</span><span id="hlk">R</span></div><div class="bar" id="hl"><i></i></div>
+</div>
+<div id="chap">Lfasl 1 — Droub Fes</div>
+<div id="prompt"></div>
+<div id="obj"></div>
+<div id="boss"><div class="bn">L3eyyafa — ssa7ira</div><div class="bar"><i></i></div></div>
+<div id="sub"><div class="who"></div><div class="t"></div><div class="ar"></div></div>
+<div id="hint">Enter / click: kmmel</div>
+<div class="ov on" id="title">
+  <h1>AMANA</h1><div class="ar">أمانة</div>
+  <p>Weldek tsre9 f lil. Lblad f khatar. Nas 9albou 3lik... w ghir llah li m3ak.</p>
+  <button class="btn" id="startBtn">Bda l9issa</button>
+  <div class="keys"><b>WASD</b> tmchi · <b>Souris</b> tdawwer lcamera · <b>Space</b> tnoud · <b>Shift</b> tzre9<br>
+  <b>Click lisri / J</b> nimcha · <b>Click limni / K</b> rkla · <b>Q</b> Najmat Zzellij · <b>R</b> Lhal · <b>H</b> Du3a</div>
+</div>
+<div class="ov" id="story" style="display:none"><div class="hd"></div><div class="txt"></div><div class="nx">Enter / click ▸</div></div>
+<div class="ov" id="dead" style="display:none"><h2>Ma tst7selch...</h2><p>Yassine mazal kaytsennak.</p><button class="btn" id="retryBtn">Noud mn jdid</button></div>
+<div class="ov" id="end" style="display:none"><h2>Tabe3...</h2><p id="endtxt"></p><div><button class="btn" id="nextBtn">Lfasl 2 ▸</button> <button class="btn" id="againBtn">3awd mn lewwel</button></div></div>
+<script type="module" src="main.js?v=14"></script>
+</body>
+</html>
