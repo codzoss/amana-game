@@ -346,12 +346,20 @@ const ANIM = { idle: 'idle', walk: 'walk', run: 'run', jump: 'jump', slash: 'sla
 const MODELS = { hero: 'models/web/lbohali.json', merc: 'models/web/merc.json', witch: 'models/web/witch.json', woman: 'models/web/woman.json', man: 'models/web/man.json' };
 const LIB = {};
 let loadErr = '';
+const xhrText = url => new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', url); x.onload = () => x.status >= 200 && x.status < 300 ? res(x.responseText) : rej(new Error(url + ' ' + x.status)); x.onerror = () => rej(new Error(url + ' (xhr)')); x.send(); });
+async function getText(url) {
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(url, { cache: i ? 'reload' : 'default' }); if (!r.ok) throw new Error(url + ' ' + r.status); return await r.text(); }
+    catch (e) { last = e; await new Promise(r => setTimeout(r, 600 * (i + 1))); }
+  }
+  try { return await xhrText(url); } catch (e) { throw new Error(url.split('/').pop() + ': ' + (last && last.message) + ' / ' + e.message); }
+}
 async function fetchGlb(url) {
   const base = url.slice(0, url.lastIndexOf('/') + 1);
-  const r1 = await fetch(url); if (!r1.ok) throw new Error(url + ' ' + r1.status);
-  const json = await r1.json();
-  const r2 = await fetch(url.replace('.json', '.b64.txt')); if (!r2.ok) throw new Error('b64 ' + r2.status);
-  const bin = Uint8Array.from(atob((await r2.text()).trim()), c => c.charCodeAt(0));
+  const json = JSON.parse(await getText(url));
+  const s = atob((await getText(url.replace('.json', '.b64.txt'))).trim());
+  const bin = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bin[i] = s.charCodeAt(i);
   json.buffers = [{ byteLength: bin.length }];
   let js = new TextEncoder().encode(JSON.stringify(json)); const jp = (4 - js.length % 4) % 4, bp = (4 - bin.length % 4) % 4;
   const total = 12 + 8 + js.length + jp + 8 + bin.length + bp, out = new ArrayBuffer(total), dv = new DataView(out), u8 = new Uint8Array(out);
